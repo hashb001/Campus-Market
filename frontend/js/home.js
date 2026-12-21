@@ -194,24 +194,42 @@ if (initialQuery) {
 //   HERO TRAY
 // ======================
 
-const trayCards = [1, 2, 3, 4, 5].map(i => document.getElementById(`tray-card-${i}`));
+// Cards are ordered back to front in the SVG
+const trayCards = [...document.querySelectorAll('#tray-svg .tray-card')];
+// Phones and tablets have no hover or arrow keys, so the hint says tap instead
+const TOUCH = matchMedia('(hover: none)').matches;
+const TRAY_ACTION = TOUCH ? 'tap a card to lift it' : 'hover or use arrow keys';
+const TRAY_HINT = `Tray of student listings — ${TRAY_ACTION}`;
 const slider = document.getElementById('tray-intensity');
 const trayState = document.getElementById('tray-state-label');
+let activeCard = -1;   // -1 = none lifted
 let trayStats = { total: 0, sell: 0, exchange: 0, spots: [] };
 let activeTab = 'listings';
 
-function spread(px) {
-    trayCards.forEach((el, idx) => {
-        const offset = (idx - 2) * px;
-        el.style.transform = `translate(${offset}px, ${-Math.abs(offset) * 0.25}px)`;
+// Fan the cards out along the tray (toward the back-right) and lift the active one
+function layoutTray() {
+    const gap = Number(slider.value) / 25;   // 0..4 px extra per card
+    const last = trayCards.length - 1;
+    trayCards.forEach((el, i) => {
+        const fromFront = last - i;
+        const lift = i === activeCard ? -16 : 0;
+        el.style.setProperty('--tx', `${fromFront * gap}px`);
+        el.style.setProperty('--ty', `${-fromFront * gap * 0.6 + lift}px`);
+        el.classList.toggle('is-active', i === activeCard);
     });
+}
+
+function setActiveCard(i, label) {
+    activeCard = i;
+    layoutTray();
+    trayState.textContent = label || (i < 0 ? 'rest' : `card ${trayCards.length - i} / ${trayCards.length}`);
 }
 
 function trayCopy(tab) {
     const s = trayStats;
     const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     return {
-        listings: ['Verified Peer Trading', s.total ? `${plural(s.total, 'live listing')} from NSU-verified students` : 'Every seller signed up with an NSU email', 'All'],
+        listings: ['Verified Peer Trading', s.total ? `${plural(s.total, 'live listing')} from verified students — ${TRAY_ACTION}` : TRAY_HINT, 'All'],
         sell: ['Textbooks, Calculators & Kits', `${plural(s.sell, 'item')} for sale, priced in taka`, 'Sell'],
         exchange: ['Swap Instead of Spend', `${plural(s.exchange, 'item')} open to exchange`, 'Exchange'],
         spots: ['Meet on Campus', s.spots.length ? `Popular spots: ${s.spots.slice(0, 3).join(', ')}` : 'SAC Lobby, NSU Plaza, Library Entrance', 'All'],
@@ -240,20 +258,27 @@ function updateTray(items) {
 
 slider.addEventListener('input', () => {
     const v = Number(slider.value);
-    spread(v / 18);
-    trayState.textContent = v > 60 ? 'expanded' : v > 20 ? 'rest' : 'compact';
+    layoutTray();
+    if (activeCard < 0) trayState.textContent = v > 60 ? 'expanded' : v > 20 ? 'rest' : 'compact';
 });
+
 const canvas = document.getElementById('tray-canvas');
-canvas.addEventListener('mouseenter', () => { spread(8); trayState.textContent = 'hover'; });
-canvas.addEventListener('mouseleave', () => { spread(Number(slider.value) / 18); trayState.textContent = 'rest'; });
-// Touch screens have no hover, so a tap fans the cards out and back
-let fanned = false;
-canvas.addEventListener('pointerup', (e) => {
-    if (e.pointerType === 'mouse') return;
-    fanned = !fanned;
-    spread(fanned ? 12 : Number(slider.value) / 18);
-    trayState.textContent = fanned ? 'expanded' : 'rest';
+trayCards.forEach((el, i) => {
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setActiveCard(i, 'hover'); });
+    // Touch: tap a card to lift it, tap it again to drop it
+    el.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') setActiveCard(activeCard === i ? -1 : i); });
 });
+canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setActiveCard(-1); });
+canvas.addEventListener('keydown', (e) => {
+    const last = trayCards.length - 1;
+    // Right/Down move toward the back of the tray, Left/Up toward the front
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') setActiveCard(activeCard < 0 ? last : Math.max(0, activeCard - 1));
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') setActiveCard(activeCard < 0 ? last : Math.min(last, activeCard + 1));
+    else if (e.key === 'Escape') setActiveCard(-1);
+    else return;
+    e.preventDefault();
+});
+canvas.addEventListener('blur', () => setActiveCard(-1));
 
 const tabs = [...document.querySelectorAll('[data-tray-tab]')];
 tabs.forEach((tab, i) => {
@@ -278,7 +303,8 @@ document.getElementById('tray-cta').addEventListener('click', () => {
     const pill = document.querySelector(`[data-type-filter="${type}"]`);
     if (pill && filters.type !== type) pill.click();
 });
-spread(Number(slider.value) / 18);
+layoutTray();
+renderTray();
 
 // ======================
 //   CONTACT FORM
