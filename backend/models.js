@@ -26,7 +26,7 @@ const imageSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // --- Listing ---
-const CATEGORIES = ['Hardware', 'Book', 'Notes'];
+const CATEGORIES = ['Book', 'Electronics', 'Hardware', 'Notes'];
 const LISTING_TYPES = ['Sell', 'Exchange'];
 
 const listingSchema = new mongoose.Schema({
@@ -35,6 +35,9 @@ const listingSchema = new mongoose.Schema({
     sellerName: { type: String, required: true },
     sellerNumber: { type: String, required: true, trim: true, maxlength: 20 },
     category: { type: String, enum: CATEGORIES, required: true },
+    // Optional: where to meet on campus, and the item's condition
+    location: { type: String, trim: true, maxlength: 80, default: '' },
+    condition: { type: String, trim: true, maxlength: 40, default: '' },
     listingType: { type: String, enum: LISTING_TYPES, required: true },
     price: {
         type: Number,

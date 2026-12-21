@@ -7,12 +7,16 @@ Anyone can browse. To post a listing you have to register with your `@northsouth
 ## Features
 
 - **NSU-only accounts.** Registration only accepts `@northsouth.edu` addresses, verified by an emailed code. Codes are hashed, expire after 15 minutes, allow 5 attempts, and can be resent once a minute.
-- **Listings.** Post an item to sell (with a price in ৳) or to exchange, with an optional photo. You can edit or remove only your own listings.
+- **Listings.** Post an item to sell (with a price in ৳) or to exchange, with an optional photo, condition and pickup spot. You can edit or remove only your own listings.
+- **Product pages.** Every listing has its own page (`product.html?id=…`) with the photo, details, seller card, a WhatsApp button and recommended items.
 - **Forgot password.** Students can reset their password with a code emailed to their NSU inbox.
 - **Mark as sold/traded.** Done listings leave the marketplace but stay under "My listings", and can be made available again.
 - **Photos are resized automatically.** Uploads up to 10 MB are shrunk to at most 1200px WebP (usually 100–200 KB), so the free 512 MB database lasts. Location (EXIF/GPS) data is stripped.
-- **Private contact numbers.** Sellers' phone numbers are only shown to logged-in NSU students.
-- **Browse.** Search, plus filters for Sell/Exchange, category and "My listings".
+- **Private contact numbers.** Sellers' phone numbers are only shown to logged-in NSU students. Logged-in students can copy the number, call or open WhatsApp.
+- **Browse.** Search (title, description, category, pickup spot), plus filters for Sell/Exchange, category (Book, Electronics, Hardware, Notes) and "My listings".
+- **Light and dark mode.** Follows the device setting, with a toggle that's remembered.
+- **Link previews.** Listing links shared on WhatsApp, Messenger or Facebook show the item's photo, title, price and pickup spot. Set `PUBLIC_URL` if previews should always use your main domain.
+- **Phone-friendly.** On phones the page links move to a bottom tab bar, and listings without a photo get an illustrated tile per category.
 - **Live updates.** New, edited and removed listings show up for everyone right away (Socket.io).
 - **Contact admins.** Anyone can message the admins. Admins (set with `ADMIN_EMAILS`) get an inbox with read/unread and delete, and can remove any listing.
 - **Security.** Passwords hashed with bcrypt, sessions stored in MongoDB, rate limits on auth and contact, input checked on the server, user content escaped against XSS, uploads limited to image files.
@@ -25,8 +29,25 @@ backend/
   models.js      Mongoose models (User, Listing, Image, Contact)
   mailer.js      Sends verification codes via Brevo or SMTP (prints them to the console if neither is set)
   .env.example   Configuration template
+  tailwind.config.js  Design tokens (colours, fonts, spacing) for the frontend CSS
 frontend/
-  index.html, script.js, style.css
+  index.html     Homepage: hero, marketplace grid, contact form
+  product.html   Listing detail page
+  js/common.js   API calls, login/registration, listing form, admin inbox, theme, live updates
+  js/home.js, js/product.js   Page logic
+  src/tailwind.css  Styles source (Tailwind)
+  app.css        Built stylesheet (committed, so deploying needs no build step)
+  og-default.png Share image used in link previews when a listing has no photo
+```
+
+### Changing the styles
+
+The UI uses Tailwind CSS. `frontend/app.css` is generated, so after changing classes in the HTML/JS or `src/tailwind.css`, rebuild it:
+
+```bash
+cd backend
+npm install
+npm run build:css
 ```
 
 Images are stored in MongoDB, so they survive redeploys on hosts with temporary disks, such as Render.

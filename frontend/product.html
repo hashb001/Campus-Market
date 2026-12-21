@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listing — Campus Market NSU</title>
+    <meta name="description" content="A listing on Campus Market, the North South University student marketplace.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231B1B1E'/%3E%3Cpath d='M6 9h12l-1 9H7z M9 9V7a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+    <script>
+        try {
+            const t = localStorage.getItem('cm-theme');
+            if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        } catch (e) { /* private mode */ }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=block" rel="stylesheet">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body class="min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+    <!-- Header -->
+    <header class="md:sticky top-0 z-30 bg-bg/95 backdrop-blur border-b border-outline-variant">
+        <div class="container-page py-gutter-sm md:py-gutter-md flex flex-col gap-gutter-sm md:gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <a href="./" class="flex items-center gap-gutter-sm">
+                    <span class="w-10 h-10 rounded border border-outline-variant bg-surface-lowest flex items-center justify-center text-on-surface">
+                        <span class="icon text-title-lg" aria-hidden="true">storefront</span>
+                    </span>
+                    <span class="flex flex-col">
+                        <span class="font-headline text-title-md text-on-bg">Campus Market</span>
+                        <span class="font-body text-body-sm text-on-surface-variant">North South University</span>
+                    </span>
+                </a>
+
+                <form action="./" method="get" role="search" class="order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-md flex items-center">
+                    <label for="detail-search" class="sr-only">Search books, hardware, notes</label>
+                    <input id="detail-search" name="q" type="search" maxlength="100" placeholder="Search books, hardware, notes..." class="input h-10 rounded-r-none">
+                    <button type="submit" aria-label="Search listings" class="btn-icon rounded-l-none border-l-0">
+                        <span class="icon text-title-lg" aria-hidden="true">search</span>
+                    </button>
+                </form>
+
+                <div class="order-2 md:order-3 flex items-center gap-gutter-sm">
+                    <button type="button" data-theme-toggle class="btn-icon" aria-label="Toggle dark mode">
+                        <span data-theme-icon class="icon text-title-lg" aria-hidden="true">dark_mode</span>
+                    </button>
+                    <div data-auth-actions class="flex items-center gap-gutter-sm"></div>
+                    <a href="./#marketplace" class="btn-secondary btn-sm h-10 min-h-0 hidden lg:inline-flex">
+                        <span class="icon text-title-md" aria-hidden="true">arrow_back</span>Marketplace
+                    </a>
+                </div>
+            </div>
+
+            <nav aria-label="Primary" class="hidden md:flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-xl pt-gutter-xs">
+                <a href="./#marketplace" class="nav-link"><span class="icon text-title-lg" aria-hidden="true">inventory_2</span>Products</a>
+                <button type="button" data-list-item class="nav-link"><span class="icon text-title-lg" aria-hidden="true">add_circle</span>List Item</button>
+                <a href="./#contact" class="nav-link"><span class="icon text-title-lg" aria-hidden="true">support_agent</span>Contact Us</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Loading / not found -->
+        <section id="detail-status" class="container-page py-section">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+                <div class="lg:col-span-6 skeleton h-[420px]"></div>
+                <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+                    <div class="skeleton h-8 w-2/3"></div><div class="skeleton h-20"></div><div class="skeleton h-56"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="detail" class="border-b border-outline-variant" hidden>
+            <div class="container-page py-gutter-lg md:py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+                <!-- Left: gallery + details -->
+                <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+                    <div id="swipe-gallery" tabindex="0" aria-roledescription="carousel" aria-label="Product photos"
+                        class="relative rounded-md border border-outline-variant bg-surface min-h-[320px] sm:min-h-[420px] lg:min-h-[540px] flex items-center justify-center overflow-hidden select-none">
+                        <div id="gallery-stage" class="w-full h-full min-h-[320px] sm:min-h-[420px] lg:min-h-[540px] flex items-center justify-center"></div>
+                        <button id="gallery-prev" type="button" aria-label="Previous photo" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface-lowest border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container" hidden>
+                            <span class="icon text-title-lg" aria-hidden="true">chevron_left</span></button>
+                        <button id="gallery-next" type="button" aria-label="Next photo" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface-lowest border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container" hidden>
+                            <span class="icon text-title-lg" aria-hidden="true">chevron_right</span></button>
+                        <div class="absolute bottom-4 left-4 px-gutter-sm py-1 rounded-sm bg-surface-lowest border border-outline-variant">
+                            <span id="gallery-counter" class="font-mono text-mono-xs tabular-nums text-on-surface">1 / 1</span>
+                        </div>
+                        <div id="gallery-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 px-gutter-sm py-1.5 rounded-full bg-surface-lowest border border-outline-variant flex items-center gap-1.5" hidden></div>
+                        <span id="sold-flag" class="absolute top-4 left-4 chip bg-primary-container text-on-primary-container py-1" hidden></span>
+                    </div>
+
+                    <div class="border-t border-outline-variant divide-y divide-outline-variant">
+                        <details class="py-gutter-md group" open>
+                            <summary class="flex items-center justify-between cursor-pointer list-none">
+                                <span class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-on-surface">
+                                    <span class="icon text-title-lg text-on-surface-variant" aria-hidden="true">inventory_2</span>Product Details
+                                </span>
+                                <span class="icon text-title-lg text-on-surface-variant transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+                            </summary>
+                            <dl id="detail-facts" class="pt-gutter-sm grid grid-cols-2 gap-x-gutter-md gap-y-gutter-xs font-body text-body-sm"></dl>
+                        </details>
+                        <details class="py-gutter-md group">
+                            <summary class="flex items-center justify-between cursor-pointer list-none">
+                                <span class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-on-surface">
+                                    <span class="icon text-title-lg text-on-surface-variant" aria-hidden="true">shield</span>Safe Campus Trading
+                                </span>
+                                <span class="icon text-title-lg text-on-surface-variant transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+                            </summary>
+                            <ul class="pt-gutter-sm list-disc pl-5 flex flex-col gap-1 font-body text-body-sm text-on-surface-variant">
+                                <li>Meet in a busy spot on campus, like SAC Lobby or NSU Plaza.</li>
+                                <li>Check the item works before you pay.</li>
+                                <li>Never share your verification or reset codes with anyone.</li>
+                                <li>See something wrong? <a href="./#contact" class="text-on-surface underline">Report it to the admins</a>.</li>
+                            </ul>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Right: product + seller -->
+                <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <div class="flex items-center justify-between gap-gutter-sm">
+                            <span id="detail-badge" class="eyebrow"></span>
+                            <span id="detail-age" class="font-mono text-mono-xs text-on-surface-variant"></span>
+                        </div>
+                        <div class="flex items-start justify-between gap-gutter-md pt-gutter-xs">
+                            <h1 id="detail-title" class="font-headline text-headline-lg text-on-bg text-balance break-words min-w-0"></h1>
+                            <span id="detail-price" class="font-mono text-headline-md tabular-nums text-secondary shrink-0"></span>
+                        </div>
+                        <p id="detail-summary" class="font-body text-body-md text-on-surface-variant text-pretty pt-gutter-xs whitespace-pre-line break-words"></p>
+                    </div>
+
+                    <div class="flex flex-col gap-gutter-xs">
+                        <span class="font-label text-label-md text-on-surface">Item Condition &amp; Format</span>
+                        <div id="detail-specs" class="grid grid-cols-3 gap-gutter-sm"></div>
+                    </div>
+
+                    <div id="owner-panel" class="card p-gutter-md flex flex-col gap-gutter-sm" hidden>
+                        <span class="eyebrow" id="owner-panel-label">Your listing</span>
+                        <div class="flex flex-wrap gap-gutter-sm">
+                            <button type="button" id="owner-edit" class="btn-secondary btn-sm flex-1"><span class="icon text-title-md" aria-hidden="true">edit</span>Edit</button>
+                            <button type="button" id="owner-sold" class="btn-secondary btn-sm flex-1"></button>
+                            <button type="button" id="owner-delete" class="btn-secondary btn-sm flex-1 text-error"><span class="icon text-title-md" aria-hidden="true">delete</span>Remove</button>
+                        </div>
+                    </div>
+
+                    <!-- Seller card -->
+                    <div class="card p-gutter-lg flex flex-col gap-gutter-md">
+                        <div class="flex items-center justify-between gap-gutter-sm">
+                            <span class="eyebrow">Seller Information</span>
+                            <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">
+                                <span class="icon text-title-md" aria-hidden="true">verified</span>Verified NSU
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-gutter-sm">
+                            <span class="w-11 h-11 rounded-full bg-surface border border-outline-variant flex items-center justify-center text-on-surface">
+                                <span class="icon text-headline-md" aria-hidden="true">account_circle</span>
+                            </span>
+                            <span class="flex flex-col min-w-0">
+                                <span id="seller-name" class="font-headline text-title-md text-on-surface truncate"></span>
+                                <span class="font-body text-body-sm text-on-surface-variant">NSU student · <span class="email-domain">@northsouth.edu</span></span>
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                            <span class="flex items-center gap-gutter-xs text-on-surface-variant">
+                                <span class="icon text-title-md" aria-hidden="true">location_on</span>
+                                <span id="seller-location" class="font-body text-body-sm"></span>
+                            </span>
+                            <span class="flex items-center gap-gutter-xs text-on-surface-variant sm:justify-end">
+                                <span class="icon text-title-md" aria-hidden="true">schedule</span>
+                                <span id="seller-updated" class="font-body text-body-sm"></span>
+                            </span>
+                        </div>
+
+                        <!-- Logged out -->
+                        <div id="seller-locked" class="flex flex-col gap-gutter-sm">
+                            <div class="rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+                                <span class="inline-flex items-center gap-gutter-sm font-mono text-mono-sm tabular-nums text-on-surface-variant">
+                                    <span class="icon text-title-md" aria-hidden="true">lock</span>+880 ••••-••••••
+                                </span>
+                                <span class="font-body text-body-sm text-on-surface-variant">Hidden</span>
+                            </div>
+                            <button id="login-to-view" type="button" class="btn-primary w-full">
+                                <span class="icon text-title-lg" aria-hidden="true">login</span>Log in to See Seller Number
+                            </button>
+                        </div>
+
+                        <!-- Logged in -->
+                        <div id="seller-unlocked" class="flex flex-col gap-gutter-sm" hidden>
+                            <div class="rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+                                <a id="seller-phone" href="#" class="inline-flex items-center gap-gutter-sm font-mono text-mono-sm tabular-nums text-on-surface hover:underline">
+                                    <span class="icon text-title-md text-on-surface-variant" aria-hidden="true">call</span><span id="seller-phone-text"></span>
+                                </a>
+                                <button id="copy-phone" type="button" class="px-gutter-sm py-1 rounded-sm border border-outline-variant bg-surface-lowest font-label text-label-md text-on-surface hover:bg-surface-container">Copy</button>
+                            </div>
+                            <a id="whatsapp-cta" href="#" target="_blank" rel="noopener noreferrer" class="btn-success w-full">
+                                <span class="icon text-title-lg" aria-hidden="true">chat</span>Connect on WhatsApp
+                            </a>
+                            <span id="signed-in-as" class="font-body text-body-sm text-on-surface-variant"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommended -->
+        <section id="recommended" class="container-page py-section flex flex-col gap-gutter-xl" hidden>
+            <div class="flex flex-col items-center gap-gutter-md text-center">
+                <div role="tablist" aria-label="Recommended listings" class="inline-flex items-center gap-gutter-lg border-b border-outline-variant">
+                    <button type="button" role="tab" data-rec="related" aria-selected="true" class="tab flex-none">Recommended</button>
+                    <button type="button" role="tab" data-rec="category" aria-selected="false" class="tab flex-none">Same Category</button>
+                    <button type="button" role="tab" data-rec="exchange" aria-selected="false" class="tab flex-none">Swaps</button>
+                </div>
+            </div>
+            <div id="recommended-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch"></div>
+        </section>
+    </main>
+
+    <footer class="border-t border-outline-variant">
+        <div class="container-page py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+            <span>Campus Market · Made for North South University students</span>
+            <span class="font-mono text-mono-xs">Meet on campus · Check before you pay</span>
+        </div>
+    </footer>
+
+    <!-- Phone bottom tab bar -->
+    <nav aria-label="Primary (mobile)" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-bg/95 backdrop-blur border-t border-outline-variant pb-[env(safe-area-inset-bottom)]">
+        <div class="grid grid-cols-3 items-end h-16 px-gutter-sm">
+            <a href="./#marketplace" class="flex flex-col items-center justify-center gap-0.5 h-full font-label text-label-md text-on-surface-variant hover:text-on-surface">
+                <span class="icon text-[22px]" aria-hidden="true">inventory_2</span>Products</a>
+            <button type="button" data-list-item class="flex flex-col items-center justify-center gap-0.5 h-full font-label text-label-md text-on-surface">
+                <span class="w-11 h-11 -mt-5 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-md ring-4 ring-bg">
+                    <span class="icon text-[24px]" aria-hidden="true">add</span></span>List Item</button>
+            <a href="./#contact" class="flex flex-col items-center justify-center gap-0.5 h-full font-label text-label-md text-on-surface-variant hover:text-on-surface">
+                <span class="icon text-[22px]" aria-hidden="true">support_agent</span>Contact</a>
+        </div>
+    </nav>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="js/product.js"></script>
+</body>
+</html>

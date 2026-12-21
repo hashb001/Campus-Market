@@ -8,6 +8,7 @@ const cors = require('cors');
 const multer = require('multer');
 const sharp = require('sharp');
 const path = require('path');
+const fs = require('fs');
 const http = require('http');
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
@@ -88,8 +89,83 @@ const sessionMiddleware = session({
 });
 app.use(sessionMiddleware);
 
-// Serve the frontend from the same origin so cookies, sockets and images all just work
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
+// ======================
+//   PAGES WITH LINK PREVIEWS
+// ======================
+// WhatsApp, Messenger and Facebook don't run JavaScript, so the preview tags
+// (title, description, image) are filled in here before the page is sent.
+
+const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/+$/, '');
+const pageCache = new Map();
+
+function readPage(name) {
+    if (!IS_PROD || !pageCache.has(name)) pageCache.set(name, fs.readFileSync(path.join(FRONTEND_DIR, name), 'utf8'));
+    return pageCache.get(name);
+}
+
+const escapeAttr = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+function renderPage(req, res, name, meta) {
+    const origin = PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
+    const tags = [
+        ['og:type', meta.type || 'website'],
+        ['og:site_name', 'Campus Market NSU'],
+        ['og:title', meta.title],
+        ['og:description', meta.description],
+        ['og:url', origin + meta.path],
+        ['og:image', origin + (meta.image || '/og-default.png')],
+        ['og:image:width', '1200'],
+        ['og:image:height', '630'],
+    ].map(([p, c]) => `<meta property="${p}" content="${escapeAttr(c)}">`);
+    tags.push('<meta name="twitter:card" content="summary_large_image">');
+    tags.push(`<link rel="canonical" href="${escapeAttr(origin + meta.path)}">`);
+
+    const html = readPage(name)
+        .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeAttr(meta.pageTitle || meta.title)}</title>`)
+        .replace(/<meta name="description" content="[^"]*">/, () =>
+            `<meta name="description" content="${escapeAttr(meta.description)}">\n    ${tags.join('\n    ')}`);
+    res.set('Cache-Control', 'no-cache');
+    res.type('html').send(html);
+}
+
+const HOME_META = {
+    title: 'Campus Market — North South University',
+    description: 'Buy, sell and exchange textbooks, calculators, hardware and study notes with verified North South University students.',
+    path: '/'
+};
+
+app.get(['/', '/index.html'], (req, res) => renderPage(req, res, 'index.html', HOME_META));
+
+app.get('/product.html', asyncRoute(async (req, res) => {
+    const id = typeof req.query.id === 'string' ? req.query.id : '';
+    const listing = isValidId(id) ? await Listing.findById(id) : null;
+    if (!listing) {
+        return renderPage(req, res, 'product.html', {
+            ...HOME_META, title: 'Listing — Campus Market NSU', path: req.originalUrl
+        });
+    }
+    const isSell = listing.listingType === 'Sell';
+    const status = listing.sold
+        ? (isSell ? 'Sold' : 'Traded')
+        : (isSell && listing.price != null ? `৳${listing.price.toLocaleString('en-US')}` : 'Open to swap');
+    const facts = [status, listing.category, listing.condition, listing.location && `Pickup: ${listing.location}`]
+        .filter(Boolean).join(' · ');
+    const info = listing.itemInfo.length > 150 ? `${listing.itemInfo.slice(0, 147).trimEnd()}…` : listing.itemInfo;
+    renderPage(req, res, 'product.html', {
+        type: 'product',
+        title: `${listing.productName} — ${status}`,
+        pageTitle: `${listing.productName} — Campus Market NSU`,
+        description: `${facts}. ${info}`,
+        image: listing.imageId ? `/api/images/${listing.imageId}/preview.jpg` : null,
+        path: `/product.html?id=${listing._id}`
+    });
+}));
+
+// Serve the rest of the frontend from the same origin so cookies, sockets and images all just work
+app.use(express.static(FRONTEND_DIR));
 
 // ======================
 //   HELPERS
@@ -215,6 +291,14 @@ function parseListingFields(body, { partial = false } = {}) {
     if (fields.listingType && !LISTING_TYPES.includes(fields.listingType)) throw new Error('Invalid listing type');
     if (fields.sellerNumber && !/^\+?[0-9\s-]{7,20}$/.test(fields.sellerNumber)) throw new Error('Invalid contact number');
 
+    // Optional fields: sending an empty string clears them
+    for (const [k, max] of [['location', 80], ['condition', 40]]) {
+        const v = str(k);
+        if (v === undefined) continue;
+        if (v.length > max) throw new Error(`${k} is too long (max ${max} characters)`);
+        fields[k] = v;
+    }
+
     if (body.price !== undefined && body.price !== '') {
         const price = Number(body.price);
         if (!Number.isFinite(price) || price < 0) throw new Error('Price must be a positive number');
@@ -248,6 +332,7 @@ function publicListing(l, viewer) {
         sellerName: o.sellerName,
         sellerNumber: viewer ? o.sellerNumber : null,
         category: o.category, listingType: o.listingType, price: o.price,
+        location: o.location || '', condition: o.condition || '',
         sold: Boolean(o.sold), soldAt: o.soldAt || null,
         image: o.image, owner: o.owner ? o.owner.toString() : null,
         createdAt: o.createdAt, updatedAt: o.updatedAt
@@ -399,6 +484,22 @@ app.get('/api/images/:id', asyncRoute(async (req, res) => {
     res.send(img.data);
 }));
 
+// 1200x630 JPEG for link previews (WhatsApp doesn't reliably show WebP)
+app.get('/api/images/:id/preview.jpg', asyncRoute(async (req, res) => {
+    if (!isValidId(req.params.id)) return res.status(404).end();
+    const img = await Image.findById(req.params.id);
+    if (!img) return res.status(404).end();
+    const bg = { r: 250, g: 250, b: 252 };
+    const data = await sharp(img.data)
+        .resize(1200, 630, { fit: 'contain', background: bg })
+        .flatten({ background: bg })
+        .jpeg({ quality: 80, mozjpeg: true })
+        .toBuffer();
+    res.set('Content-Type', 'image/jpeg');
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.send(data);
+}));
+
 // ======================
 //   LISTING ROUTES
 // ======================
@@ -416,7 +517,7 @@ app.get('/api/listings', asyncRoute(async (req, res) => {
     }
     if (typeof search === 'string' && search.trim()) {
         const rx = { $regex: escapeRegex(search.trim().slice(0, 100)), $options: 'i' };
-        query.$or = [{ productName: rx }, { itemInfo: rx }, { category: rx }];
+        query.$or = [{ productName: rx }, { itemInfo: rx }, { category: rx }, { location: rx }];
     }
     const listings = await Listing.find(query).sort({ createdAt: -1 }).limit(200);
     res.json(listings.map(l => publicListing(l, req.session.user)));

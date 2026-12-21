@@ -1,412 +1,249 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Campus Market | NSU</title>
-    <meta name="description" content="Buy, sell and exchange textbooks, hardware and notes with fellow North South University students.">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Market — North South University</title>
+    <meta name="description" content="Buy, sell and exchange textbooks, calculators, hardware and study notes with verified North South University students.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231B1B1E'/%3E%3Cpath d='M6 9h12l-1 9H7z M9 9V7a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+    <script>
+        // Apply the saved theme before first paint
+        try {
+            const t = localStorage.getItem('cm-theme');
+            if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        } catch (e) { /* private mode */ }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=block" rel="stylesheet">
+    <link rel="stylesheet" href="app.css">
 </head>
+<body class="min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+    <a href="#marketplace" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn-primary">Skip to listings</a>
 
-<body class="bg-light">
+    <!-- Sticky right-edge browse tab -->
+    <a href="#marketplace" aria-label="Jump to marketplace" class="hidden md:inline-flex fixed right-0 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-gutter-xs px-gutter-sm py-gutter-md rounded-l bg-primary-container text-on-primary-container hover:opacity-90 transition-opacity">
+        <span class="font-label text-label-md [writing-mode:vertical-rl]">Browse</span>
+        <span class="icon text-title-md" aria-hidden="true">arrow_downward</span>
+    </a>
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-secondary shadow-sm sticky-top">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="#"><i class="bi bi-shop me-2"></i>Campus Market</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent"
-                aria-controls="navContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navContent">
-                <form class="d-flex mx-lg-auto my-3 my-lg-0 nav-search" role="search" onsubmit="event.preventDefault();">
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-0"><i class="bi bi-search"></i></span>
-                        <input type="search" id="searchInput" class="form-control border-0 shadow-none"
-                            placeholder="Search books, hardware, notes..." aria-label="Search listings">
-                    </div>
-                </form>
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <!-- Shown when logged OUT -->
-                    <div id="navLoggedOut" class="d-flex gap-2">
-                        <button class="btn btn-light fw-semibold rounded-pill px-3" data-bs-toggle="modal"
-                            data-bs-target="#authModal" onclick="showTab('login')">Login</button>
-                        <button class="btn btn-warning fw-semibold rounded-pill px-3" data-bs-toggle="modal"
-                            data-bs-target="#authModal" onclick="showTab('register')">Register</button>
-                    </div>
-                    <!-- Shown when logged IN -->
-                    <div id="navLoggedIn" class="d-flex gap-2 align-items-center d-none">
-                        <span class="text-white fw-semibold small text-nowrap"><i class="bi bi-person-circle me-1"></i><span
-                                id="navUserName" class="nav-label"></span></span>
-                        <button id="adminInboxBtn" class="btn btn-outline-warning fw-semibold rounded-pill px-3 d-none"
-                            data-bs-toggle="modal" data-bs-target="#inboxModal">
-                            <i class="bi bi-inbox me-1"></i>Inbox
-                            <span id="inboxBadge" class="badge bg-danger ms-1 d-none">0</span>
-                        </button>
-                        <button class="btn btn-outline-light fw-semibold rounded-pill px-3"
-                            onclick="logout()">Logout</button>
-                    </div>
-                    <button class="btn btn-light text-warning fw-semibold rounded-pill px-3" data-bs-toggle="modal"
-                        data-bs-target="#adminModal">
-                        <i class="bi bi-headset me-1"></i><span class="nav-label">Contact </span>Admin
+    <!-- Header -->
+    <header class="md:sticky top-0 z-30 bg-bg/95 backdrop-blur border-b border-outline-variant">
+        <div class="container-page py-gutter-sm md:py-gutter-md flex flex-col gap-gutter-sm md:gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <a href="./" class="flex items-center gap-gutter-sm">
+                    <span class="w-10 h-10 rounded border border-outline-variant bg-surface-lowest flex items-center justify-center text-on-surface">
+                        <span class="icon text-title-lg" aria-hidden="true">storefront</span>
+                    </span>
+                    <span class="flex flex-col">
+                        <span class="font-headline text-title-md text-on-bg">Campus Market</span>
+                        <span class="font-body text-body-sm text-on-surface-variant">North South University</span>
+                    </span>
+                </a>
+
+                <form id="search-form" role="search" class="order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-md flex items-center">
+                    <label for="global-search" class="sr-only">Search books, hardware, notes</label>
+                    <input id="global-search" type="search" autocomplete="off" placeholder="Search books, hardware, notes..." class="input h-10 rounded-r-none">
+                    <button type="submit" aria-label="Search listings" class="btn-icon rounded-l-none border-l-0">
+                        <span class="icon text-title-lg" aria-hidden="true">search</span>
                     </button>
+                </form>
+
+                <div class="order-2 md:order-3 flex items-center gap-gutter-sm">
+                    <button type="button" data-theme-toggle class="btn-icon" aria-label="Toggle dark mode">
+                        <span data-theme-icon class="icon text-title-lg" aria-hidden="true">dark_mode</span>
+                    </button>
+                    <div data-auth-actions class="flex items-center gap-gutter-sm"></div>
                 </div>
             </div>
+
+            <nav aria-label="Primary" class="hidden md:flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-xl pt-gutter-xs">
+                <a href="#marketplace" class="nav-link"><span class="icon text-title-lg" aria-hidden="true">inventory_2</span>Products</a>
+                <button type="button" data-list-item class="nav-link"><span class="icon text-title-lg" aria-hidden="true">add_circle</span>List Item</button>
+                <a href="#contact" class="nav-link"><span class="icon text-title-lg" aria-hidden="true">support_agent</span>Contact Us</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero -->
+        <section class="border-b border-outline-variant">
+            <div class="container-page py-gutter-lg md:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                <div class="lg:col-span-6 flex flex-col gap-gutter-md md:gap-gutter-lg">
+                    <span class="eyebrow">North South University · Student Marketplace</span>
+                    <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-bg text-balance">Buy, Sell &amp; Exchange Course Materials at NSU</h1>
+                    <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
+                        Your campus-wide hub for textbooks, scientific calculators, hardware, and printed study notes. Connect directly with verified NSU students via phone or WhatsApp.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                        <a href="#marketplace" class="btn-primary">Explore Now <span class="icon text-title-lg" aria-hidden="true">arrow_forward</span></a>
+                        <button type="button" data-list-item class="btn-secondary">List an Item</button>
+                    </div>
+                </div>
+
+                <!-- Interactive tray card -->
+                <div class="hidden lg:block lg:col-span-6">
+                    <div class="card overflow-hidden flex flex-col">
+                        <div class="px-gutter-md py-gutter-sm border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <div role="tablist" aria-label="Marketplace highlights" class="flex items-center gap-1 font-label text-label-md">
+                                <button type="button" role="tab" data-tray-tab="listings" aria-selected="true" class="tray-tab px-gutter-sm py-gutter-xs rounded-sm border">Listings</button>
+                                <button type="button" role="tab" data-tray-tab="sell" aria-selected="false" class="tray-tab px-gutter-sm py-gutter-xs rounded-sm border">For sale</button>
+                                <button type="button" role="tab" data-tray-tab="exchange" aria-selected="false" class="tray-tab px-gutter-sm py-gutter-xs rounded-sm border">Swaps</button>
+                                <button type="button" role="tab" data-tray-tab="spots" aria-selected="false" class="tray-tab px-gutter-sm py-gutter-xs rounded-sm border">Pickup</button>
+                            </div>
+                            <label class="flex items-center gap-gutter-sm">
+                                <span class="font-mono text-mono-xs text-on-surface-variant">spread</span>
+                                <input id="tray-intensity" type="range" min="0" max="100" value="40" class="w-24 accent-[rgb(var(--c-primary-container))]" aria-label="Spread the listing tray">
+                            </label>
+                        </div>
+
+                        <div id="tray-canvas" class="relative h-64 bg-surface-lowest flex items-center justify-center p-gutter-lg overflow-hidden">
+                            <svg viewBox="0 0 320 200" class="w-full max-w-[340px] h-auto text-outline" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+                                <!-- Tray base -->
+                                <path d="M30 140 L160 75 L290 140 L160 205 Z" stroke-opacity="0.35"></path>
+                                <path d="M30 140 L30 150 L160 215 L290 150 L290 140" stroke-opacity="0.35"></path>
+                                <!-- Five listing cards standing in the tray -->
+                                <g id="tray-card-1" class="tray-card"><path d="M70 128 L70 88 L130 58 L130 98 Z" class="fill-surface-lowest"></path><path d="M80 90 L120 70 M80 98 L110 83" stroke-opacity="0.6"></path></g>
+                                <g id="tray-card-2" class="tray-card"><path d="M100 128 L100 80 L160 50 L160 98 Z" class="fill-surface-lowest"></path><path d="M110 82 L150 62 M110 90 L140 75" stroke-opacity="0.6"></path></g>
+                                <g id="tray-card-3" class="tray-card"><path d="M130 128 L130 72 L190 42 L190 98 Z" class="fill-surface-lowest"></path><path d="M140 74 L180 54 M140 82 L170 67" stroke-opacity="0.6"></path><circle cx="175" cy="88" r="5"></circle></g>
+                                <g id="tray-card-4" class="tray-card"><path d="M160 128 L160 80 L220 50 L220 98 Z" class="fill-surface-lowest"></path><path d="M170 82 L210 62 M170 90 L200 75" stroke-opacity="0.6"></path></g>
+                                <g id="tray-card-5" class="tray-card"><path d="M190 128 L190 88 L250 58 L250 98 Z" class="fill-surface-lowest"></path><path d="M200 90 L240 70 M200 98 L230 83" stroke-opacity="0.6"></path></g>
+                            </svg>
+                            <span id="tray-state-label" class="absolute bottom-3 right-3 font-mono text-mono-xs text-on-surface-variant">rest</span>
+                        </div>
+
+                        <div class="px-gutter-md py-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <div class="flex flex-col">
+                                <span id="tray-title" class="font-headline text-title-md text-on-surface">Verified Peer Trading</span>
+                                <span id="tray-subtitle" class="font-body text-body-sm text-on-surface-variant">Every seller signed up with an NSU email</span>
+                            </div>
+                            <a href="#marketplace" id="tray-cta" class="btn-secondary btn-sm">Browse Products</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marketplace -->
+        <section id="marketplace" class="container-page py-gutter-xl md:py-section flex flex-col gap-gutter-lg scroll-mt-40">
+            <div class="card px-gutter-md sm:px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-gutter-md">
+                <div class="flex items-baseline gap-gutter-sm">
+                    <h2 id="market-heading" class="font-headline text-headline-md text-on-surface">Marketplace</h2>
+                    <span id="items-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" aria-live="polite"></span>
+                </div>
+
+                <div role="group" aria-label="Filter by listing type" class="flex flex-wrap items-center gap-gutter-sm">
+                    <button type="button" data-type-filter="All" aria-pressed="true" class="pill">All</button>
+                    <button type="button" data-type-filter="Sell" aria-pressed="false" class="pill">Sells</button>
+                    <button type="button" data-type-filter="Exchange" aria-pressed="false" class="pill">Exchanges</button>
+                    <button type="button" id="mine-toggle" aria-pressed="false" class="pill inline-flex items-center gap-1" hidden>
+                        <span class="icon text-title-md" aria-hidden="true">person</span>My listings
+                    </button>
+                </div>
+
+                <div class="w-full sm:w-auto">
+                    <label for="category-filter" class="sr-only">Filter by category</label>
+                    <select id="category-filter" class="w-full sm:w-auto rounded-full border border-outline-variant bg-surface-lowest pl-gutter-md pr-9 py-gutter-xs font-label text-label-md text-on-surface focus:border-primary focus:ring-0">
+                        <option value="All">All categories</option>
+                        <option value="Book">Book</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Hardware">Hardware</option>
+                        <option value="Notes">Notes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch" aria-live="polite" aria-busy="true">
+                <div class="skeleton h-[360px]"></div><div class="skeleton h-[360px]"></div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="container-page pb-gutter-xl md:pb-section scroll-mt-40">
+            <div class="card grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                <div class="lg:col-span-5 p-gutter-lg md:p-gutter-xl border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between gap-gutter-lg">
+                    <div class="flex flex-col gap-gutter-sm">
+                        <span class="eyebrow">NSU Campus Desk · 24h Response</span>
+                        <h2 class="font-headline text-headline-lg text-on-surface">Send Us a Message</h2>
+                        <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                            Report a listing, ask about your account, or suggest a feature. Student moderators read every message and reply by email within 24 hours.
+                        </p>
+                    </div>
+
+                    <div class="relative rounded border border-outline-variant bg-surface-low p-gutter-md flex items-center justify-center min-h-[180px]">
+                        <svg viewBox="0 0 280 150" class="w-full max-w-[240px] h-auto text-outline" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+                            <path d="M20 95 L140 35 L260 95 L140 155 Z" stroke-opacity="0.35"></path>
+                            <path d="M60 75 L180 135 M100 55 L220 115 M60 115 L180 55 M100 135 L220 75" stroke-opacity="0.25"></path>
+                            <path d="M108 95 L140 79 L172 95 L140 111 Z" class="fill-surface-lowest"></path>
+                            <path d="M108 95 L140 111 L140 121 L108 105 Z"></path>
+                            <path d="M172 95 L140 111 L140 121 L172 105 Z"></path>
+                            <path d="M140 44 L158 53 L140 62 L122 53 Z" class="fill-surface-lowest"></path>
+                            <path d="M188 64 L206 73 L188 82 L170 73 Z" class="fill-surface-lowest"></path>
+                            <path d="M92 64 L110 73 L92 82 L74 73 Z" class="fill-surface-lowest"></path>
+                            <path d="M52 96 L70 105 L52 114 L34 105 Z" class="fill-surface-lowest"></path>
+                            <path d="M210 96 L228 105 L210 114 L192 105 Z" class="fill-surface-lowest"></path>
+                            <line x1="140" y1="62" x2="140" y2="79" stroke-dasharray="3 3"></line>
+                            <line x1="108" y1="95" x2="70" y2="105" stroke-dasharray="3 3"></line>
+                            <line x1="172" y1="95" x2="192" y2="105"></line>
+                        </svg>
+                    </div>
+
+                    <div class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+                        <span class="font-body text-body-sm text-on-surface-variant">Selling or buying something?</span>
+                        <a href="#marketplace" class="font-label text-label-md text-on-surface hover:underline">Contact the seller on their listing</a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 p-gutter-lg md:p-gutter-xl">
+                    <form id="contact-form" class="flex flex-col gap-gutter-md">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                            <label class="field"><span class="field-label">First Name <span class="req">*</span></span>
+                                <input id="c-first" type="text" required maxlength="40" autocomplete="given-name" placeholder="e.g. Tasnim" class="input"></label>
+                            <label class="field"><span class="field-label">Last Name <span class="req">*</span></span>
+                                <input id="c-last" type="text" required maxlength="40" autocomplete="family-name" placeholder="e.g. Rahman" class="input"></label>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                            <label class="field"><span class="field-label">Email <span class="req">*</span></span>
+                                <input id="c-email" type="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="name@northsouth.edu" class="input"></label>
+                            <label class="field"><span class="field-label">Phone Number</span>
+                                <input id="c-phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="+880 1XXXXXXXXX" class="input"></label>
+                        </div>
+                        <label class="field"><span class="field-label">Subject</span>
+                            <input id="c-subject" type="text" maxlength="120" placeholder="What's this about?" class="input"></label>
+                        <label class="field"><span class="field-label">Message <span class="req">*</span></span>
+                            <textarea id="c-message" required rows="4" maxlength="1600" placeholder="Tell us more about your inquiry..." class="input"></textarea></label>
+                        <div class="pt-gutter-xs flex flex-col gap-gutter-sm">
+                            <button type="submit" class="btn-primary w-full">Send Message</button>
+                            <p id="contact-status" class="alert-info" role="status" hidden></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-outline-variant">
+        <div class="container-page py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+            <span>Campus Market · Made for North South University students</span>
+            <span class="font-mono text-mono-xs">Meet on campus · Check before you pay</span>
+        </div>
+    </footer>
+
+    <!-- Phone bottom tab bar -->
+    <nav aria-label="Primary (mobile)" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-bg/95 backdrop-blur border-t border-outline-variant pb-[env(safe-area-inset-bottom)]">
+        <div class="grid grid-cols-3 items-end h-16 px-gutter-sm">
+            <a href="#marketplace" class="flex flex-col items-center justify-center gap-0.5 h-full font-label text-label-md text-on-surface-variant hover:text-on-surface">
+                <span class="icon text-[22px]" aria-hidden="true">inventory_2</span>Products</a>
+            <button type="button" data-list-item class="flex flex-col items-center justify-center gap-0.5 h-full font-label text-label-md text-on-surface">
+                <span class="w-11 h-11 -mt-5 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-md ring-4 ring-bg">
+                    <span class="icon text-[24px]" aria-hidden="true">add</span></span>List Item</button>
+            <a href="#contact" class="flex flex-col items-center justify-center gap-0.5 h-full font-label text-label-md text-on-surface-variant hover:text-on-surface">
+                <span class="icon text-[22px]" aria-hidden="true">support_agent</span>Contact</a>
         </div>
     </nav>
 
-    <!-- AUTH MODAL (Login / Register / Verify) -->
-    <div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authModalTitle" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-secondary text-white border-0">
-                    <h5 class="modal-title" id="authModalTitle"><i class="bi bi-person-fill me-2"></i>Account</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <ul class="nav nav-pills mb-4" id="authTabs">
-                        <li class="nav-item me-2">
-                            <button type="button" class="nav-link active rounded-pill px-4" id="loginTab"
-                                onclick="showTab('login')">Login</button>
-                        </li>
-                        <li class="nav-item">
-                            <button type="button" class="nav-link rounded-pill px-4" id="registerTab"
-                                onclick="showTab('register')">Register</button>
-                        </li>
-                    </ul>
-
-                    <div id="authError" class="alert alert-danger d-none small py-2"></div>
-                    <div id="authInfo" class="alert alert-success d-none small py-2"></div>
-
-                    <!-- Login Form -->
-                    <form id="loginForm" onsubmit="handleLogin(event)">
-                        <div class="mb-3">
-                            <label class="form-label" for="loginEmail">NSU Email</label>
-                            <input type="email" id="loginEmail" class="form-control"
-                                placeholder="firstname.lastname@northsouth.edu" autocomplete="email" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="loginPassword">Password</label>
-                            <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" required>
-                        </div>
-                        <button type="submit" class="btn btn-secondary w-100 rounded-pill">Login</button>
-                        <button type="button" class="btn btn-link w-100 small mt-2" onclick="showTab('forgot')">Forgot password?</button>
-                    </form>
-
-                    <!-- Register Form -->
-                    <form id="registerForm" class="d-none" onsubmit="handleRegister(event)">
-                        <div class="mb-3">
-                            <label class="form-label" for="regName">Full Name</label>
-                            <input type="text" id="regName" class="form-control" placeholder="Your name" maxlength="80"
-                                autocomplete="name" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="regEmail">NSU Email</label>
-                            <input type="email" id="regEmail" class="form-control"
-                                placeholder="firstname.lastname@northsouth.edu" autocomplete="email" required>
-                            <div class="form-text">Only <strong class="email-domain">@northsouth.edu</strong> addresses can
-                                register. We'll email you a code to confirm it's yours.</div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="regPassword">Password</label>
-                            <input type="password" id="regPassword" class="form-control" placeholder="Min 6 characters"
-                                minlength="6" autocomplete="new-password" required>
-                        </div>
-                        <button type="submit" class="btn btn-warning w-100 rounded-pill fw-bold">Create Account</button>
-                    </form>
-
-                    <!-- Verify Form -->
-                    <form id="verifyForm" class="d-none" onsubmit="handleVerify(event)">
-                        <p class="small text-muted mb-3">
-                            Enter the 6-digit code we sent to <strong id="verifyEmailLabel"></strong>.
-                            Check your spam folder if you can't find it.
-                        </p>
-                        <div class="mb-3">
-                            <label class="form-label" for="verifyCode">Verification Code</label>
-                            <input type="text" id="verifyCode" class="form-control form-control-lg text-center code-input"
-                                inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
-                                placeholder="------" required>
-                        </div>
-                        <button type="submit" class="btn btn-secondary w-100 rounded-pill mb-2">Verify &amp; Continue</button>
-                        <button type="button" class="btn btn-link w-100 small" id="resendBtn" onclick="resendCode()">Resend code</button>
-                    </form>
-
-                    <!-- Forgot Password: step 1, ask for email -->
-                    <form id="forgotForm" class="d-none" onsubmit="handleForgot(event)">
-                        <p class="small text-muted mb-3">Enter your NSU email and we'll send you a code to set a new password.</p>
-                        <div class="mb-3">
-                            <label class="form-label" for="forgotEmail">NSU Email</label>
-                            <input type="email" id="forgotEmail" class="form-control"
-                                placeholder="firstname.lastname@northsouth.edu" autocomplete="email" required>
-                        </div>
-                        <button type="submit" class="btn btn-secondary w-100 rounded-pill mb-2">Send reset code</button>
-                        <button type="button" class="btn btn-link w-100 small" onclick="showTab('login')">Back to login</button>
-                    </form>
-
-                    <!-- Forgot Password: step 2, code + new password -->
-                    <form id="resetForm" class="d-none" onsubmit="handleReset(event)">
-                        <p class="small text-muted mb-3">
-                            Enter the 6-digit code we sent to <strong id="resetEmailLabel"></strong> and choose a new password.
-                            Check your spam folder if you can't find it.
-                        </p>
-                        <div class="mb-3">
-                            <label class="form-label" for="resetCode">Reset Code</label>
-                            <input type="text" id="resetCode" class="form-control form-control-lg text-center code-input"
-                                inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
-                                placeholder="------" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="resetPassword">New Password</label>
-                            <input type="password" id="resetPassword" class="form-control" placeholder="Min 6 characters"
-                                minlength="6" autocomplete="new-password" required>
-                        </div>
-                        <button type="submit" class="btn btn-secondary w-100 rounded-pill mb-2">Set new password</button>
-                        <button type="button" class="btn btn-link w-100 small" id="resendResetBtn" onclick="resendResetCode()">Resend code</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- CONTACT ADMIN MODAL -->
-    <div class="modal fade" id="adminModal" tabindex="-1" aria-labelledby="adminModalTitle" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-secondary text-white border-0">
-                    <h5 class="modal-title" id="adminModalTitle"><i class="bi bi-envelope-paper me-2"></i>Message Administrators</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <form id="adminForm">
-                        <div class="mb-3">
-                            <label class="form-label" for="contactEmail">Your Email</label>
-                            <input type="email" id="contactEmail" class="form-control" placeholder="you@northsouth.edu" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="contactMessage">Message</label>
-                            <textarea id="contactMessage" class="form-control" rows="4" maxlength="2000"
-                                placeholder="Report a listing, ask a question..." required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-secondary w-100">Send Message</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ADMIN INBOX MODAL -->
-    <div class="modal fade" id="inboxModal" tabindex="-1" aria-labelledby="inboxModalTitle" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-secondary text-white border-0">
-                    <h5 class="modal-title" id="inboxModalTitle"><i class="bi bi-inbox me-2"></i>Messages to Admins</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div id="inboxList"></div>
-                    <p id="inboxEmpty" class="text-muted text-center py-4 d-none">No messages yet.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- EDIT LISTING MODAL -->
-    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-secondary text-white border-0">
-                    <h5 class="modal-title" id="editModalTitle"><i class="bi bi-pencil-square me-2"></i>Edit Listing</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div id="editError" class="alert alert-danger d-none small py-2"></div>
-                    <form id="editForm">
-                        <input type="hidden" id="editId">
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase text-muted" for="editImage">Replace Image (optional)</label>
-                            <input type="file" id="editImage" class="form-control bg-light" accept="image/*">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase text-muted" for="editProductName">Product Name</label>
-                            <input type="text" id="editProductName" class="form-control bg-light" maxlength="100" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase text-muted" for="editItemInfo">Item Information</label>
-                            <textarea id="editItemInfo" class="form-control bg-light" rows="3" maxlength="1000" required></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase text-muted" for="editSellerNumber">Contact Number</label>
-                            <input type="tel" id="editSellerNumber" class="form-control bg-light" pattern="\+?[0-9\s\-]{7,20}" required>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-6">
-                                <label class="form-label small fw-bold text-uppercase text-muted" for="editCategory">Category</label>
-                                <select id="editCategory" class="form-select bg-light">
-                                    <option value="Hardware">Hardware</option>
-                                    <option value="Book">Book</option>
-                                    <option value="Notes">Notes</option>
-                                </select>
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small fw-bold text-uppercase text-muted" for="editListingType">Type</label>
-                                <select id="editListingType" class="form-select bg-light">
-                                    <option value="Sell">Sell</option>
-                                    <option value="Exchange">Exchange</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="mb-4" id="editPriceGroup">
-                            <label class="form-label small fw-bold text-uppercase text-muted" for="editPrice">Price (৳)</label>
-                            <input type="number" id="editPrice" class="form-control bg-light" min="0" step="1">
-                        </div>
-                        <button type="submit" class="btn btn-dark w-100 rounded-pill py-2 fw-bold">Save Changes</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- HERO -->
-    <section
-        class="hero-section d-flex align-items-center justify-content-center text-center text-white position-relative">
-        <div class="hero-overlay"></div>
-        <div class="container position-relative z-1">
-            <p class="text-uppercase tracking-wide small fw-bold mb-3 text-light opacity-75">North South University
-                Student Marketplace</p>
-            <h1 class="display-3 mb-3 hero-title">Buy, Sell &amp; Exchange<br>Course Materials</h1>
-            <p class="lead mb-4 fw-light hero-lead mx-auto text-light opacity-75">
-                Your NSU hub for textbooks, electronics, and study notes.<br>Connect with fellow students and trade
-                smart.
-            </p>
-            <button class="btn btn-custom-coral rounded-pill px-5 py-3 fw-bold shadow-lg"
-                onclick="scrollToMarket()">Start Browsing</button>
-            <div class="mt-5">
-                <i class="bi bi-chevron-down fs-3 animate-bounce text-white opacity-50" onclick="scrollToMarket()"></i>
-            </div>
-        </div>
-    </section>
-
-    <!-- MAIN CONTENT -->
-    <div id="main-content" class="container py-5">
-        <div class="row">
-
-            <!-- LIST ITEM FORM -->
-            <div class="col-lg-4 mb-4">
-                <div class="card shadow-sm border-0 rounded-4 sticky-form">
-                    <div class="card-body p-4">
-                        <h4 class="card-title mb-4 fw-bold"><i class="bi bi-plus-circle-fill text-info me-2"></i>List an
-                            Item</h4>
-
-                        <div id="loginPrompt" class="alert alert-warning small d-none">
-                            <i class="bi bi-lock me-1"></i> Only verified NSU students can post.
-                            <a href="#" data-bs-toggle="modal" data-bs-target="#authModal" onclick="showTab('login')">Login</a>
-                            or
-                            <a href="#" data-bs-toggle="modal" data-bs-target="#authModal" onclick="showTab('register')">register
-                                with your NSU email</a>.
-                        </div>
-
-                        <form id="listingForm">
-                            <div class="mb-3">
-                                <label class="form-label text-muted small fw-bold text-uppercase" for="imageInput">Upload Image</label>
-                                <input type="file" id="imageInput" class="form-control bg-light"
-                                    accept="image/*">
-                                <div class="form-text">Any photo up to 10 MB. It's resized automatically.</div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label text-muted small fw-bold text-uppercase" for="sellerNumber">Contact Number</label>
-                                <input type="tel" id="sellerNumber" class="form-control bg-light"
-                                    placeholder="01XXXXXXXXX" pattern="\+?[0-9\s\-]{7,20}" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label text-muted small fw-bold text-uppercase" for="productName">Product Name</label>
-                                <input type="text" id="productName" class="form-control bg-light" maxlength="100" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label text-muted small fw-bold text-uppercase" for="itemInfo">Item
-                                    Information</label>
-                                <textarea id="itemInfo" class="form-control bg-light" rows="2" maxlength="1000"
-                                    placeholder="Condition, specs, edition, course code, etc." required></textarea>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-6">
-                                    <label class="form-label text-muted small fw-bold text-uppercase" for="category">Category</label>
-                                    <select id="category" class="form-select bg-light">
-                                        <option value="Hardware">Hardware</option>
-                                        <option value="Book">Book</option>
-                                        <option value="Notes">Notes</option>
-                                    </select>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label text-muted small fw-bold text-uppercase" for="listingType">Type</label>
-                                    <select id="listingType" class="form-select bg-light">
-                                        <option value="Sell">Sell</option>
-                                        <option value="Exchange">Exchange</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="mb-4" id="priceGroup">
-                                <label class="form-label text-muted small fw-bold text-uppercase" for="price">Price (৳)</label>
-                                <input type="number" id="price" class="form-control bg-light" min="0" step="1" placeholder="e.g. 500">
-                            </div>
-                            <button type="submit" class="btn btn-dark w-100 rounded-pill py-2 fw-bold shadow-sm">Post
-                                Listing</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <!-- MARKETPLACE -->
-            <div class="col-lg-8">
-                <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4 bg-white p-3 rounded-4 shadow-sm">
-                    <h5 class="mb-0 fw-bold px-2">Marketplace</h5>
-                    <ul class="nav nav-pills" id="filterTabs">
-                        <li class="nav-item">
-                            <button class="nav-link active rounded-pill px-3 filter-btn" data-filter="All">All</button>
-                        </li>
-                        <li class="nav-item mx-2">
-                            <button class="nav-link rounded-pill px-3 filter-btn text-secondary"
-                                data-filter="Sell">Sells</button>
-                        </li>
-                        <li class="nav-item">
-                            <button class="nav-link rounded-pill px-3 filter-btn text-warning"
-                                data-filter="Exchange">Exchanges</button>
-                        </li>
-                    </ul>
-                    <div class="d-flex gap-2 align-items-center">
-                        <select id="categoryFilter" class="form-select form-select-sm rounded-pill" aria-label="Filter by category">
-                            <option value="All">All categories</option>
-                            <option value="Hardware">Hardware</option>
-                            <option value="Book">Books</option>
-                            <option value="Notes">Notes</option>
-                        </select>
-                        <div class="form-check form-switch mb-0 text-nowrap d-none" id="mineToggleWrap">
-                            <input class="form-check-input" type="checkbox" role="switch" id="mineToggle">
-                            <label class="form-check-label small fw-semibold" for="mineToggle">My listings</label>
-                        </div>
-                    </div>
-                </div>
-                <div class="row" id="marketplace-listings"></div>
-                <div id="noResults" class="text-center py-5 d-none">
-                    <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
-                    <h4 class="mt-3 text-muted" id="noResultsTitle">No items found</h4>
-                    <p class="text-muted" id="noResultsText">Try adjusting your search or filters.</p>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <footer class="text-center text-muted small py-4 border-top bg-white">
-        Campus Market &middot; Made for NSU students &middot; Meet in a safe, public place on campus when trading.
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/socket.io/socket.io.js"></script>
-    <script src="script.js"></script>
+    <script type="module" src="js/home.js"></script>
 </body>
-
 </html>

@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens (RGB triplets) from the Figma design */
+@layer base {
+    :root {
+        color-scheme: light;
+        --c-bg: 255 255 255;
+        --c-on-bg: 26 27 34;
+        --c-surface: 250 250 252;
+        --c-surface-lowest: 255 255 255;
+        --c-surface-low: 244 242 253;
+        --c-surface-container: 238 237 247;
+        --c-on-surface: 26 27 34;
+        --c-on-surface-variant: 71 70 75;
+        --c-outline: 119 118 123;
+        --c-outline-variant: 200 197 203;
+        --c-primary: 0 0 0;
+        --c-on-primary: 255 255 255;
+        --c-primary-container: 27 27 30;
+        --c-on-primary-container: 255 255 255;
+        --c-secondary: 0 109 48;
+        --c-on-secondary: 255 255 255;
+        --c-secondary-container: 220 255 204;
+        --c-on-secondary-container: 20 83 45;
+        --c-exchange-container: 186 171 218;
+        --c-on-exchange-container: 59 23 100;
+        --c-error: 186 26 26;
+        --c-error-container: 255 218 214;
+        --c-on-error-container: 147 0 10;
+    }
+    html.dark {
+        color-scheme: dark;
+        --c-bg: 18 19 26;
+        --c-on-bg: 227 225 236;
+        --c-surface: 18 19 26;
+        --c-surface-lowest: 13 14 21;
+        --c-surface-low: 26 27 34;
+        --c-surface-container: 30 31 38;
+        --c-on-surface: 227 225 236;
+        --c-on-surface-variant: 200 197 203;
+        --c-outline: 145 144 149;
+        --c-outline-variant: 71 70 75;
+        --c-primary: 255 255 255;
+        --c-on-primary: 26 27 34;
+        /* Inverted in dark mode so primary buttons stay visible */
+        --c-primary-container: 227 225 236;
+        --c-on-primary-container: 26 27 34;
+        --c-secondary: 121 219 141;
+        --c-on-secondary: 0 57 22;
+        --c-secondary-container: 0 118 53;
+        --c-on-secondary-container: 151 250 168;
+        --c-exchange-container: 76 29 149;
+        --c-on-exchange-container: 237 233 254;
+        --c-error: 255 180 171;
+        --c-error-container: 147 0 10;
+        --c-on-error-container: 255 218 214;
+    }
+
+    body { @apply bg-bg text-on-bg font-body antialiased; }
+    [hidden] { display: none !important; }
+    :focus-visible { @apply outline outline-2 outline-offset-2 outline-primary; }
+}
+
+@layer components {
+    .icon {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+        -webkit-font-feature-settings: 'liga';
+        font-feature-settings: 'liga';
+    }
+
+    .container-page { @apply max-w-[1200px] mx-auto px-page-margin; }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-gutter-sm rounded font-label text-label-lg
+               transition-colors duration-state-change ease-state-change disabled:opacity-60 disabled:cursor-not-allowed;
+    }
+    .btn-primary { @apply btn px-gutter-lg py-gutter-sm min-h-[44px] bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary; }
+    .btn-secondary { @apply btn px-gutter-lg py-gutter-sm min-h-[44px] bg-surface-lowest text-on-surface border border-outline-variant hover:bg-surface-container; }
+    .btn-success { @apply btn px-gutter-lg py-gutter-sm min-h-[44px] bg-secondary text-on-secondary hover:opacity-95; }
+    .btn-danger { @apply btn px-gutter-lg py-gutter-sm min-h-[44px] bg-error text-white hover:opacity-95 dark:text-on-error-container dark:bg-error-container; }
+    .btn-sm { @apply min-h-[36px] px-gutter-md py-gutter-xs text-label-md; }
+    .btn-icon { @apply btn w-10 h-10 bg-surface-lowest text-on-surface border border-outline-variant hover:bg-surface-container; }
+
+    .input {
+        @apply w-full rounded bg-surface-lowest border border-outline-variant px-gutter-md py-gutter-sm
+               font-body text-body-md text-on-surface placeholder:text-on-surface-variant/80
+               focus:border-primary focus:ring-0;
+    }
+    .field { @apply flex flex-col gap-gutter-xs; }
+    .field-label { @apply font-label text-label-md text-on-surface; }
+    .field-hint { @apply font-body text-body-sm text-on-surface-variant; }
+    .req { @apply text-error; }
+
+    .card { @apply rounded-md bg-surface-lowest border border-outline-variant; }
+    .eyebrow { @apply font-mono text-mono-xs uppercase tracking-widest text-on-surface-variant; }
+
+    .chip { @apply inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full font-mono text-mono-xs; }
+    .chip-outline { @apply chip bg-surface border border-outline-variant text-on-surface; }
+    .chip-sell { @apply chip bg-secondary-container text-on-secondary-container; }
+    .chip-exchange { @apply chip bg-exchange-container text-on-exchange-container; }
+
+    .pill { @apply px-gutter-md py-gutter-xs rounded-full font-label text-label-md transition-colors duration-state-change ease-state-change
+                   border border-outline-variant bg-surface-lowest text-on-surface-variant hover:text-on-surface; }
+    .pill[aria-pressed='true'] { @apply bg-primary-container text-on-primary-container border-primary-container; }
+
+    .nav-link { @apply inline-flex items-center gap-gutter-xs text-on-surface hover:text-primary font-label text-label-lg transition-colors duration-state-change; }
+
+    .alert { @apply rounded px-gutter-md py-gutter-sm font-body text-body-sm; }
+    .alert-error { @apply alert bg-error-container text-on-error-container; }
+    .alert-info { @apply alert bg-secondary-container text-on-secondary-container; }
+
+    .tab { @apply flex-1 pb-gutter-sm border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-surface; }
+    .tab[aria-selected='true'] { @apply border-primary text-on-surface; }
+
+    .tray-tab { @apply border-transparent text-on-surface-variant hover:text-on-surface; }
+    .tray-tab[aria-selected='true'] { @apply border-outline-variant bg-surface-container text-on-surface; }
+
+    .skeleton { @apply animate-pulse rounded-lg bg-surface-container; }
+}
+
+/* Toasts */
+.cm-toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 100;
+    transform: translate(-50%, 16px); opacity: 0;
+    transition: opacity 220ms cubic-bezier(0.2, 0, 0, 1), transform 220ms cubic-bezier(0.2, 0, 0, 1);
+    max-width: calc(100vw - 32px);
+}
+.cm-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 767px) { .cm-toast { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+
+/* Hero tray illustration */
+.tray-card { transition: transform 220ms cubic-bezier(0.2, 0, 0, 1); }
+
+/* Modal entrance */
+dialog.cm-modal { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; }
+dialog.cm-modal::backdrop { background: rgb(10 10 14 / 0.62); backdrop-filter: blur(2px); }
+
+/* Dot texture on photo placeholders */
+.ph-dots { background-image: radial-gradient(currentColor 1px, transparent 1.2px); background-size: 14px 14px; }
+dialog.cm-modal[open] > div { animation: cm-pop 220ms cubic-bezier(0.2, 0, 0, 1); }
+@keyframes cm-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
