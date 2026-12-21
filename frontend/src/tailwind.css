@@ -161,6 +161,11 @@ dialog.cm-modal[open] > div { animation: cm-pop 220ms cubic-bezier(0.2, 0, 0, 1)
 #tray-svg .tray-dots { fill: currentColor; }
 #tray-svg .tray-lines { stroke-opacity: 0.45; }
 #tray-svg .tray-box-back, #tray-svg .tray-box-rim { stroke-opacity: 0.6; }
-#tray-svg .tray-card { transform: translate(var(--tx), var(--ty)); cursor: pointer; }
+#tray-svg .tray-card { transform: translate(var(--tx), var(--ty)); }
 #tray-svg .tray-card.is-active .tray-card-body { stroke: rgb(var(--c-on-surface)); stroke-width: 1.5; }
 #tray-svg .tray-card.is-active .tray-accent { fill: rgb(var(--c-secondary)); }
+#tray-svg .tray-card.is-linked { cursor: pointer; }
+#tray-svg .tray-card:not(.is-linked) { cursor: default; }
+#tray-svg .tray-card-title { fill: rgb(var(--c-on-surface)); stroke: none; font: 600 10px Geist, sans-serif; }
+#tray-svg .tray-card-price { fill: rgb(var(--c-secondary)); stroke: none; font: 600 10px 'Geist Mono', monospace; }
+#tray-svg .tray-thumb-frame { fill: rgb(var(--c-surface)); stroke-opacity: 0.5; }

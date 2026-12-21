@@ -1,6 +1,6 @@
 import {
     api, state, initCommon, onAuthChange, socket, escapeHtml, imageUrl, formatPrice, timeAgo, showAuth,
-    showToast, openListingForm, setSold, deleteListing, canModify, isMine, whatsappNumber, placeholderMedia, guardImages
+    showToast, openListingForm, setSold, deleteListing, canModify, isMine, whatsappNumber, placeholderMedia, photoMedia, guardImages
 } from './common.js';
 
 const id = new URLSearchParams(location.search).get('id');
@@ -40,7 +40,7 @@ function renderGallery() {
     const src = list[slide];
     const stage = $('gallery-stage');
     stage.innerHTML = src
-        ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(item.productName)}, photo ${slide + 1}" data-fallback="${escapeHtml(item.productName)}" data-category="${escapeHtml(item.category)}" data-large="1" class="w-full h-full max-h-[540px] object-contain pointer-events-none">`
+        ? photoMedia(src, `${item.productName}, photo ${slide + 1}`, { title: item.productName, category: item.category, large: true, lazy: false })
         : placeholderMedia(item.productName, item.category, { large: true });
     guardImages(stage);
     const many = list.length > 1;
@@ -198,7 +198,7 @@ function renderRecommended() {
         return `
         <a href="product.html?id=${encodeURIComponent(l._id)}" class="h-full rounded-md bg-surface-lowest border border-outline-variant hover:border-primary overflow-hidden flex flex-col transition-colors duration-state-change">
             <div class="w-full h-52 bg-surface border-b border-outline-variant flex items-center justify-center overflow-hidden">
-                ${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" data-fallback="${escapeHtml(l.productName)}" data-category="${escapeHtml(l.category)}" class="w-full h-full object-cover">` : placeholderMedia(l.productName, l.category)}
+                ${img ? photoMedia(img, l.productName, { category: l.category }) : placeholderMedia(l.productName, l.category)}
             </div>
             <div class="p-gutter-md w-full flex flex-col gap-gutter-xs">
                 <div class="flex items-start justify-between gap-gutter-sm">

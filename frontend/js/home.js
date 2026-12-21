@@ -1,6 +1,6 @@
 import {
     api, jsonBody, state, initCommon, onAuthChange, socket, escapeHtml, imageUrl, formatPrice, timeAgo,
-    debounce, showToast, openListingForm, setSold, deleteListing, canModify, isMine, placeholderMedia, guardImages
+    debounce, showToast, openListingForm, setSold, deleteListing, canModify, isMine, placeholderMedia, photoMedia, guardImages
 } from './common.js';
 
 const filters = { type: 'All', category: 'All', search: '', mine: false };
@@ -31,7 +31,7 @@ function renderCard(item) {
     const href = `product.html?id=${encodeURIComponent(item._id)}`;
     const img = imageUrl(item.image);
     const media = img
-        ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(item.productName)}" loading="lazy" data-fallback="${escapeHtml(item.productName)}" data-category="${escapeHtml(item.category)}" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.02]">`
+        ? photoMedia(img, item.productName, { category: item.category, hover: true })
         : placeholderMedia(item.productName, item.category);
     const done = isSell ? 'Sold' : 'Traded';
 
@@ -201,10 +201,14 @@ const TOUCH = matchMedia('(hover: none)').matches;
 const TRAY_ACTION = TOUCH ? 'tap a card to lift it' : 'hover or use arrow keys';
 const TRAY_HINT = `Tray of student listings — ${TRAY_ACTION}`;
 const slider = document.getElementById('tray-intensity');
+const canvas = document.getElementById('tray-canvas');
 const trayState = document.getElementById('tray-state-label');
 let activeCard = -1;   // -1 = none lifted
 let trayStats = { total: 0, sell: 0, exchange: 0, spots: [] };
 let activeTab = 'listings';
+let trayItems = [];    // newest public listings, from the last unfiltered load
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const cardListing = new Map();   // card element -> listing shown on it
 
 // Fan the cards out along the tray (toward the back-right) and lift the active one
 function layoutTray() {
@@ -212,7 +216,7 @@ function layoutTray() {
     const last = trayCards.length - 1;
     trayCards.forEach((el, i) => {
         const fromFront = last - i;
-        const lift = i === activeCard ? -16 : 0;
+        const lift = i === activeCard ? -26 : 0;
         el.style.setProperty('--tx', `${fromFront * gap}px`);
         el.style.setProperty('--ty', `${-fromFront * gap * 0.6 + lift}px`);
         el.classList.toggle('is-active', i === activeCard);
@@ -223,6 +227,79 @@ function setActiveCard(i, label) {
     activeCard = i;
     layoutTray();
     trayState.textContent = label || (i < 0 ? 'rest' : `card ${trayCards.length - i} / ${trayCards.length}`);
+    showCardInfo();
+}
+
+const productHref = (item) => `product.html?id=${encodeURIComponent(item._id)}`;
+const activeListing = () => (activeCard < 0 ? null : cardListing.get(trayCards[activeCard]) || null);
+
+// Listings the tray shows for the selected tab, newest first
+function trayPool() {
+    if (activeTab === 'sell') return trayItems.filter(i => i.listingType === 'Sell');
+    if (activeTab === 'exchange') return trayItems.filter(i => i.listingType === 'Exchange');
+    if (activeTab === 'spots') return trayItems.filter(i => i.location);
+    return trayItems;
+}
+
+function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+}
+
+const shorten = (text, n) => (text.length > n ? `${text.slice(0, n - 1).trimEnd()}…` : text);
+
+// Put a real listing on each card: the newest on the front card, older ones behind it.
+// Cards get the listing's title, price and a photo thumbnail; extra cards stay blank.
+function bindTrayCards() {
+    const pool = trayPool();
+    const last = trayCards.length - 1;
+    cardListing.clear();
+    trayCards.forEach((card, i) => {
+        const face = card.querySelector('g[transform]');
+        face.querySelectorAll('.tray-live').forEach(n => n.remove());
+        const item = pool[last - i];
+        card.classList.toggle('is-linked', Boolean(item));
+        if (!item) return;
+        cardListing.set(card, item);
+        const img = imageUrl(item.image);
+        if (img) {
+            face.append(svgEl('rect', { class: 'tray-live tray-thumb-frame', x: 10, y: 34, width: 100, height: 60, rx: 4 }));
+            face.append(svgEl('image', {
+                class: 'tray-live', href: img, x: 10, y: 34, width: 100, height: 60,
+                preserveAspectRatio: 'xMidYMid meet'
+            }));
+        }
+        const title = svgEl('text', { class: 'tray-live tray-card-title', x: 12, y: 29 });
+        title.textContent = shorten(item.productName, 18);
+        const price = svgEl('text', { class: 'tray-live tray-card-price', x: 12, y: img ? 108 : 46 });
+        price.textContent = item.listingType === 'Sell' && item.price != null ? formatPrice(item.price) : 'Open to swap';
+        face.append(title, price);
+    });
+    const n = cardListing.size;
+    canvas.setAttribute('aria-label', n
+        ? `Tray of the ${n} newest listings. ${TOUCH ? 'Tap a card to see it, tap again to open it.' : 'Hover or use the arrow keys to flip through them, Enter or click to open one.'}`
+        : 'Tray of listing cards (no listings yet).');
+}
+
+// The footer under the tray describes the lifted card, or the tab when nothing is lifted
+function showCardInfo() {
+    const item = activeListing();
+    const cta = document.getElementById('tray-cta');
+    if (!item) {
+        renderTray();
+        cta.textContent = 'Browse Products';
+        cta.setAttribute('href', '#marketplace');
+        cta.classList.add('hidden', 'sm:inline-flex');
+        return;
+    }
+    const price = item.listingType === 'Sell' && item.price != null ? formatPrice(item.price) : 'Open to swap';
+    document.getElementById('tray-title').textContent = item.productName;
+    document.getElementById('tray-subtitle').textContent = [price, item.category, item.location].filter(Boolean).join(' · ')
+        + (TOUCH ? ' — tap again to open' : '');
+    cta.textContent = 'View listing';
+    cta.setAttribute('href', productHref(item));
+    cta.classList.remove('hidden');
 }
 
 function trayCopy(tab) {
@@ -253,7 +330,9 @@ function updateTray(items) {
         exchange: items.filter(i => i.listingType === 'Exchange').length,
         spots: [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k),
     };
-    renderTray();
+    trayItems = items;
+    bindTrayCards();
+    setActiveCard(-1);
 }
 
 slider.addEventListener('input', () => {
@@ -262,11 +341,18 @@ slider.addEventListener('input', () => {
     if (activeCard < 0) trayState.textContent = v > 60 ? 'expanded' : v > 20 ? 'rest' : 'compact';
 });
 
-const canvas = document.getElementById('tray-canvas');
+const openCard = (i) => {
+    const item = cardListing.get(trayCards[i]);
+    if (item) location.href = productHref(item);
+};
 trayCards.forEach((el, i) => {
     el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setActiveCard(i, 'hover'); });
-    // Touch: tap a card to lift it, tap it again to drop it
-    el.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') setActiveCard(activeCard === i ? -1 : i); });
+    el.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse') { if (e.button === 0) openCard(i); return; }
+        // Touch: first tap lifts the card and shows its details, a second tap opens the listing
+        if (activeCard === i && cardListing.has(el)) openCard(i);
+        else setActiveCard(i);
+    });
 });
 canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setActiveCard(-1); });
 canvas.addEventListener('keydown', (e) => {
@@ -275,6 +361,7 @@ canvas.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') setActiveCard(activeCard < 0 ? last : Math.max(0, activeCard - 1));
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') setActiveCard(activeCard < 0 ? last : Math.min(last, activeCard + 1));
     else if (e.key === 'Escape') setActiveCard(-1);
+    else if (e.key === 'Enter' && activeCard >= 0) openCard(activeCard);
     else return;
     e.preventDefault();
 });
@@ -285,8 +372,8 @@ tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => {
         activeTab = tab.dataset.trayTab;
         tabs.forEach(t => { t.setAttribute('aria-selected', String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
-        renderTray();
-        trayState.textContent = { listings: 'rest', sell: 'ready', exchange: 'active', spots: 'synced' }[activeTab];
+        bindTrayCards();
+        setActiveCard(-1, { listings: 'rest', sell: 'ready', exchange: 'active', spots: 'synced' }[activeTab]);
     });
     tab.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -299,6 +386,7 @@ tabs.forEach((tab, i) => {
 
 // "Browse Products" jumps to the marketplace with the tab's filter applied
 document.getElementById('tray-cta').addEventListener('click', () => {
+    if (activeListing()) return;   // "View listing" just follows its link
     const type = trayCopy(activeTab)[2];
     const pill = document.querySelector(`[data-type-filter="${type}"]`);
     if (pill && filters.type !== type) pill.click();

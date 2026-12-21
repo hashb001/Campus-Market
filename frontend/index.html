@@ -10,7 +10,7 @@
         // Apply the saved theme before first paint
         try {
             const t = localStorage.getItem('cm-theme');
-            if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+            if (t === 'dark') document.documentElement.classList.add('dark');
         } catch (e) { /* private mode */ }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">

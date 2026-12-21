@@ -90,11 +90,26 @@ export function placeholderMedia(title, category, { large = false } = {}) {
     </div>`;
 }
 
+// Shows the whole photo (no cropping) over a blurred, zoomed copy of itself,
+// so tall phone photos and wide shots both fill the frame without being cut off.
+export function photoMedia(src, alt, { title = '', category = '', large = false, lazy = true, hover = false } = {}) {
+    const s = escapeHtml(src);
+    return `
+    <div class="photo-wrap relative w-full h-full overflow-hidden flex items-center justify-center ${large ? 'min-h-[320px] sm:min-h-[420px] lg:min-h-[540px]' : ''}">
+        <img src="${s}" alt="" aria-hidden="true" ${lazy ? 'loading="lazy"' : ''} data-backdrop
+            class="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-50 dark:opacity-35 pointer-events-none">
+        <img src="${s}" alt="${escapeHtml(alt)}" ${lazy ? 'loading="lazy"' : ''}
+            data-fallback="${escapeHtml(title || alt)}" data-category="${escapeHtml(category)}" data-large="${large ? 1 : 0}"
+            class="relative w-full h-full ${large ? 'max-h-[540px]' : ''} object-contain pointer-events-none ${hover ? 'transition-transform duration-surface-enter group-hover:scale-[1.03]' : ''}">
+    </div>`;
+}
+
 // Swap a broken image for the placeholder
 export function guardImages(root) {
     root.querySelectorAll('img[data-fallback]').forEach(img => {
         img.addEventListener('error', () => {
-            img.outerHTML = placeholderMedia(img.dataset.fallback, img.dataset.category, { large: img.dataset.large === '1' });
+            const target = img.closest('.photo-wrap') || img;
+            target.outerHTML = placeholderMedia(img.dataset.fallback, img.dataset.category, { large: img.dataset.large === '1' });
         }, { once: true });
     });
 }
