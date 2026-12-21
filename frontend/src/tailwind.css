@@ -115,7 +115,10 @@
                    border border-outline-variant bg-surface-lowest text-on-surface-variant hover:text-on-surface; }
     .pill[aria-pressed='true'] { @apply bg-primary-container text-on-primary-container border-primary-container; }
 
-    .nav-link { @apply inline-flex items-center gap-gutter-xs text-on-surface hover:text-primary font-label text-label-lg transition-colors duration-state-change; }
+    .nav-link { @apply relative inline-flex items-center gap-2.5 py-1 font-headline text-[17px] leading-6 font-semibold tracking-[-0.15px] text-on-surface
+                       transition-colors duration-state-change hover:text-primary; }
+    .nav-link .nav-icon { @apply shrink-0 text-on-surface-variant transition-colors duration-state-change; }
+    .nav-link:hover .nav-icon { @apply text-primary; }
 
     .alert { @apply rounded px-gutter-md py-gutter-sm font-body text-body-sm; }
     .alert-error { @apply alert bg-error-container text-on-error-container; }
